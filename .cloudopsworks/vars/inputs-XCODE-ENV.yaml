@@ -1,3 +1,5 @@
+# Azure Key Vault build settings below are not a device-farm deployment.
+# DigitalOcean device testing, Functions, and API Gateway policies are unsupported.
 # This file contains the environment variables for XCode deployment
 environment: "dev|uat|prod|demo"
 #runner_set: "macos-15"  # Optional: when using self-hosted runners or different of macos-latest

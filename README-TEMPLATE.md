@@ -122,11 +122,18 @@ cp .cloudopsworks/gitversion_githubflow.yaml .cloudopsworks/gitversion.yaml
 Fill in `.cloudopsworks/vars/inputs-XCODE-ENV.yaml` for each environment:
 - `environment` — target environment label (`dev`, `uat`, `prod`, `demo`)
 - `xcode.configuration` — `Debug` or `Release`
-- Uncomment and fill the `aws`, `gcp`, or `azure` block for the device testing target
+- Uncomment and fill the `aws` or `gcp` block for device testing; Azure Key Vault is a separate build setting
 
 ---
 
 ## Deployment targets
+
+
+Azure has no hosted device-farm deployment in this Blueprint. Where available,
+the Azure Key Vault block is for build-time secret injection only. Azure App
+Service, Functions, and Kubernetes application deployments do not run mobile
+device tests. DigitalOcean device testing, Functions, and API Gateway policies
+are unsupported. Keep the existing AWS Device Farm or GCP Firebase Test Lab selector.
 
 ### AWS Device Farm
 Use the `aws` block in `inputs-XCODE-ENV.yaml`.
@@ -289,7 +296,6 @@ If no `# Agents:` line is present, read the active `cloud` and `cloud_type` valu
 |---------------------|-------------------|-----------------------------|
 | `aws`               | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
 | `gcp`               | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
-| `azure`             | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
 
 `inputs-global.yaml` always maps to the upstream `inputs-global.yaml` regardless of cloud type.
 
