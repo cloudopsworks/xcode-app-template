@@ -9,7 +9,8 @@ project setup, documentation, template upgrades, and version operations:
   documentation also needs refresh, run `tronador docs targets` first.
 - Use `tronador versions` for branch and version workflows. Before starting a
   feature, verify that the active GitVersion configuration declares the intended
-  `# Agents: WayOfWork=...` policy; missing or contradictory metadata is a blocker.
+  `# Agents: WayOfWork=...` policy. Missing or contradictory metadata is a blocker
+  except for the [canonical template-source release path](#canonical-template-source-releases).
   `tronador versions feature start "<slug>"` starts from `develop` for GitFlow and
   from the configured primary branch for GitHub Flow or trunk-based development.
   Use the matching `publish` and `finish` subcommands, and use
@@ -376,7 +377,35 @@ When a merge cannot be resolved automatically (for example, the upstream templat
 
 ## Release Workflow — use `cw-release`
 
-All releases **must** be performed using the `cw-release` skill from the CloudOps Works skill set. Do **not** create release branches, hotfix branches, version tags, or release PRs manually — the skill owns the full GitFlow-aware release lifecycle for this repository.
+Use `cw-release` for normal releases. Do not create release branches, hotfix
+branches, tags, or release PRs by hand outside the source-only exception below.
+
+### Canonical template-source releases
+
+This applies only when both origin URLs and GitHub's template metadata identify
+`cloudopsworks/xcode-app-template`, its default branch is `master`, and
+`.cloudopsworks/gitversion.yaml` is absent from the checkout, index, and
+primary branch. Use a feature branch from the exact remote `master` commit and
+calculate versions with GitVersion defaults. Do not install a preset just to
+release this source.
+
+For an explicitly authorized patch without Tronador, use Git, GitVersion and
+GitHub. Establish the expected patch from the last stable GitHub release and
+its tag. Verify that GitVersion's `MajorMinorPatch` agrees on both the feature
+branch and a simulated conventional merge to `master` before updating
+`.cloudopsworks/_VERSION` in the PR. Record the version bump separately. Recheck
+the calculation against the actual merge before tagging; do not publish if it
+differs from the expected patch.
+
+Merge the tested PR at its checked head and never push directly to `master`.
+Publish the annotated tag and GitHub release only if repository-level Actions
+are disabled, no effective rules require checks, and no CI publisher owns the
+release. Recheck ownership and tag/merge parity before publication. If ownership
+changes, defer to the configured release owner.
+
+Generated applications and forks do not use this exception. Select their
+GitVersion preset and leave their workflow behavior and template-upgrade
+marker unchanged.
 
 ### When to invoke `cw-release`
 
@@ -396,9 +425,9 @@ In Claude Code (CLI, IDE extension, or web):
 
 ### What the skill does
 
-1. Detects the GitVersion flow in use (`gitversion_gitflow.yaml` or `gitversion_githubflow.yaml`).
+1. Verifies the active GitVersion flow or the canonical template-source exception above.
 2. Reads the repo-local release policy from `.cloudopsworks/cloudopsworks-ci.yaml`.
 3. Drives the shared `tronador` CLI / `gh` release path end-to-end.
 4. Creates the correct branch, PR, tag, and GitHub Release in the right sequence.
 
-> **Do not** run `git tag`, `gh release create`, or `tronador versions tag --publish` directly. Always let `cw-release` orchestrate these steps to keep version history and CI consistent.
+> Outside the canonical source-only exception, let `cw-release` orchestrate tags and GitHub releases.

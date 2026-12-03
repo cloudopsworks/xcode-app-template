@@ -5,4 +5,6 @@
 <!--- Fill customized agent directives below -->
 
 Use `tronador-cli` (the `tronador` command), not Make targets, for template
-operations. See `README-TEMPLATE.md` for the commands and release policy.
+operations. The only exception is an explicitly authorized patch of the
+[canonical Xcode template source](README-TEMPLATE.md#canonical-template-source-releases).
+See `README-TEMPLATE.md` for the commands and release policy.
