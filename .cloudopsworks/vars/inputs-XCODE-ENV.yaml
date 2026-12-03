@@ -1,4 +1,5 @@
 # This file contains the environment variables for XCode deployment
+# Device testing: AWS Device Farm or GCP Firebase Test Lab only. Azure and DigitalOcean are unsupported.
 environment: "dev|uat|prod|demo"
 #runner_set: "macos-15"  # Optional: when using self-hosted runners or different of macos-latest
 disable_deploy: true     # (optional) comment out if iOS Application has UI Tests or XCtests and build_for_testing=true in inputs-global.yaml

@@ -110,9 +110,16 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.aws_secret_access_key }}
       AWS_DEFAULT_REGION: ${{ inputs.default_aws_region }}
       GOOGLE_CREDENTIALS: ${{ secrets.gcp_credentials }}
-      ARM_CLIENT_ID: ${{ secrets.azure_service_id }}
-      ARM_CLIENT_SECRET: ${{ secrets.azure_service_secret }}
     steps:
+      - name: Reject unsupported mobile device testing provider
+        if: ${{ inputs.cloud == 'AZURE' || inputs.cloud == 'DIGITALOCEAN' }}
+        uses: actions/github-script@v9
+        env:
+          MOBILE_CLOUD: ${{ inputs.cloud }}
+        with:
+          script: |
+            core.setFailed(`${process.env.MOBILE_CLOUD} does not support mobile device testing in CloudOps Works. Select AWS Device Farm or GCP Firebase Test Lab.`);
+
       - name: Checkout w/Blueprint
         uses: cloudopsworks/blueprints/cd/checkout@v5.10
         with:
@@ -133,26 +140,6 @@ jobs:
           aws_sts_role_arn: ${{ steps.config.outputs.deploy_aws_sts_role_arn != '' && steps.config.outputs.deploy_aws_sts_role_arn || inputs.default_aws_sts_role_arn }}
           aws_access_key_id: ${{ secrets.aws_access_key_id }}
           aws_secret_access_key: ${{ secrets.aws_secret_access_key }}
-          terraform_state_conf: ${{ inputs.terraform_state_conf }}
-          release_name: ${{ steps.config.outputs.release_name }}
-          release_version: ${{ inputs.semver }}
-          project_key: ${{ steps.config.outputs.project_key }}
-          deployment_name: ${{ inputs.deployment_name }}
-          environment: ${{ steps.config.outputs.environment }}
-          xcode_version: ${{ inputs.xcode_version }}
-          xcode_scheme: ${{ inputs.xcode_scheme }}
-          xcode_sdk: ${{ inputs.xcode_sdk }}
-          xcode_destination: ${{ inputs.xcode_destination }}
-
-      - name: Deploy Azure
-        if: ${{ inputs.cloud == 'AZURE' }}
-        uses: ./bp/cd/deploy/mobile/azure
-        with:
-          platform_type: 'ios'
-          token: ${{ secrets.token }}
-          azure_service_id: ${{ secrets.azure_service_id }}
-          azure_service_secret: ${{ secrets.azure_service_secret }}
-          azure_rg: ${{ steps.config.outputs.build_azure_rg != '' && steps.config.outputs.build_azure_rg || inputs.default_azure_rg }}
           terraform_state_conf: ${{ inputs.terraform_state_conf }}
           release_name: ${{ steps.config.outputs.release_name }}
           release_version: ${{ inputs.semver }}
