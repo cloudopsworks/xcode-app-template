@@ -194,26 +194,14 @@ jobs:
           cluster_name: ${{ vars.PREVIEW_AWS_EKS_CLUSTER_NAME }}
           rancher_project_id: ${{ vars.PREVIEW_RANCHER_PROJECT_ID }}
 
-      - name: Deploy Azure
-        if: ${{ steps.config.outputs.cloud == 'AZURE' }}
-        uses: ./bp/cd/deploy/preview/azure
+      - name: Reject unsupported mobile preview provider
+        if: ${{ steps.config.outputs.cloud == 'AZURE' || steps.config.outputs.cloud == 'DIGITALOCEAN' }}
+        uses: actions/github-script@v9
+        env:
+          MOBILE_CLOUD: ${{ steps.config.outputs.cloud }}
         with:
-          platform_type: 'ios'
-          token: ${{ secrets.BOT_TOKEN }}
-          azure_service_id: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_ID }}
-          azure_service_secret: ${{ secrets.DEPLOYMENT_AZURE_SERVICE_SECRET }}
-          azure_rg: ${{ steps.config.outputs.preview_azure_rg != '' && steps.config.outputs.preview_azure_rg || vars.PREVIEW_AZURE_RESOURCE_GROUP }}
-          terraform_state_conf: ${{ inputs.terraform_state_conf }}
-          release_name: ${{ steps.config.outputs.release_name }}
-          release_version: ${{ needs.code-build.outputs.semver }}
-          project_key: ${{ steps.config.outputs.project_key }}
-          project_owner: ${{ steps.config.outputs.project_owner }}
-          deployment_name: ${{ steps.config.outputs.deployment_name }}
-          environment: ${{ steps.config.outputs.environment }}
-          container_registry: ${{ vars.PREVIEW_DOCKER_REGISTRY_ADDRESS }}
-          pull_request_name: pr${{ github.event.pull_request.number }}
-          cluster_name: ${{ vars.PREVIEW_AZURE_AKS_CLUSTER_NAME }}
-          rancher_project_id: ${{ vars.PREVIEW_RANCHER_PROJECT_ID }}
+          script: |
+            core.setFailed(`Mobile preview deployments are not supported on ${process.env.MOBILE_CLOUD} in CloudOps Works. Set preview.enabled to false.`);
 
       - name: Deploy GCP
         if: ${{ steps.config.outputs.cloud == 'GCP' }}

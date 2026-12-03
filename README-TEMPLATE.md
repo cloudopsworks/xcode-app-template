@@ -106,8 +106,8 @@ Update `.cloudopsworks/vars/inputs-global.yaml`:
 - `xcode.sdks` — target SDKs (e.g., `iphoneos`)
 - `xcode.destinations` — build destinations (e.g., `generic/platform=iOS`)
 - `xcode.export_options` — code signing and distribution export options
-- `cloud` — `aws`, `azure`, or `gcp`
-- `cloud_type` — `device-farm`
+- `cloud` — `aws` or `gcp` for device testing
+- `cloud_type` — `device-farm` (AWS) or `firebase-test-lab` (GCP)
 
 ### 5. Choose a branching model
 ```bash
@@ -122,11 +122,17 @@ cp .cloudopsworks/gitversion_githubflow.yaml .cloudopsworks/gitversion.yaml
 Fill in `.cloudopsworks/vars/inputs-XCODE-ENV.yaml` for each environment:
 - `environment` — target environment label (`dev`, `uat`, `prod`, `demo`)
 - `xcode.configuration` — `Debug` or `Release`
-- Uncomment and fill the `aws`, `gcp`, or `azure` block for the device testing target
+- Uncomment and fill the `aws` or `gcp` block for the device testing target
 
 ---
 
 ## Deployment targets
+
+**Azure and DigitalOcean are not supported for mobile device testing.** CloudOps
+Works runs device tests on AWS Device Farm or GCP Firebase Test Lab. This does
+not affect local tests, signing, or binary publication. Keep `disable_deploy: true`
+in environments that only build the binary. Azure and DigitalOcean mobile previews are also
+unsupported; keep `preview.enabled: false` for those clouds.
 
 ### AWS Device Farm
 Use the `aws` block in `inputs-XCODE-ENV.yaml`.
@@ -160,7 +166,7 @@ To discover available iOS device models:
 gcloud firebase test ios models list
 ```
 
-### Azure
+### Azure build settings (not a device-testing target)
 Use the `azure` block in `inputs-XCODE-ENV.yaml` for Azure Key Vault secret injection alongside the build.
 
 Key fields:
@@ -288,8 +294,7 @@ If no `# Agents:` line is present, read the active `cloud` and `cloud_type` valu
 | `cloud`             | `cloud_type`      | Upstream template file      |
 |---------------------|-------------------|-----------------------------|
 | `aws`               | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
-| `gcp`               | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
-| `azure`             | `device-farm`     | `inputs-XCODE-ENV.yaml`     |
+| `gcp`               | `firebase-test-lab` | `inputs-XCODE-ENV.yaml`   |
 
 `inputs-global.yaml` always maps to the upstream `inputs-global.yaml` regardless of cloud type.
 
