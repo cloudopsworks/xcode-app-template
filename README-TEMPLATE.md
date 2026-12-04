@@ -179,6 +179,8 @@ Key fields:
 
 ## GitHub Actions workflow model
 
+GCP deployments use the GitHub Actions secret `DEPLOY_GCP_CREDENTIALS`.
+
 Key workflows in this template:
 
 - `main-build.yml` — full Xcode build, IPA signing, artifact upload, GitVersion tagging
