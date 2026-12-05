@@ -1,3 +1,14 @@
+<!--
+##
+# (c) 2021-2026
+#     Cloud Ops Works LLC - https://cloudops.works/
+#     Find us on:
+#       GitHub: https://github.com/cloudopsworks
+#       WebSite: https://cloudops.works
+#     Distributed Under Apache v2.0 License
+#
+-->
+
 # Xcode App Template
 
 ## Agent command policy
@@ -179,7 +190,11 @@ Key fields:
 
 ## GitHub Actions workflow model
 
-GCP deployments use the GitHub Actions secret `DEPLOY_GCP_CREDENTIALS`.
+For GCP, configure the GitHub Actions secret `DEPLOY_GCP_CREDENTIALS` for
+deployment, environment destroy, and unlock. Preview creation and cleanup
+instead read `PREVIEW_GCP_CREDENTIALS`. The workflows pass the appropriate
+secret as `gcp_credentials`; Blueprint supplies `GOOGLE_CREDENTIALS` to
+Terraform/OpenTofu where needed. Neither is a separate GitHub secret.
 
 Key workflows in this template:
 
